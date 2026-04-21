@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Browse Jobs{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <h2 class="fw-bold mb-4">Browse All Jobs</h2>
+
+    <!-- Search / Filter Form -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        {{ form.keyword.label_tag }}
+                        {{ form.keyword }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.location.label_tag }}
+                        {{ form.location }}
+                    </div>
+                    <div class="col-md-2">
+                        {{ form.job_type.label_tag }}
+                        {{ form.job_type }}
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results Count -->
+    <p class="text-muted">{{ jobs.count }} job(s) found</p>
+
+    <!-- Job Cards -->
+    {% for job in jobs %}
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h5 class="fw-bold mb-1">
+                        <a href="{% url 'job_detail' job.pk %}" class="text-dark text-decoration-none">
+                            {{ job.title }}
+                        </a>
+                    </h5>
+                    <p class="mb-1 text-muted">
+                        <i class="fas fa-building me-1"></i>{{ job.company }}
+                        &nbsp;&nbsp;
+                        <i class="fas fa-map-marker-alt me-1"></i>{{ job.location }}
+                    </p>
+                    <span class="badge bg-success">{{ job.get_job_type_display }}</span>
+                    {% if job.salary %}
+                        <span class="ms-2 text-success fw-bold">{{ job.salary }}</span>
+                    {% endif %}
+                </div>
+                <div class="col-md-4 text-md-end mt-2 mt-md-0">
+                    <small class="text-muted d-block mb-2">{{ job.posted_on|timesince }} ago</small>
+                    <a href="{% url 'job_detail' job.pk %}" class="btn btn-primary btn-sm">Apply Now</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="text-center py-5">
+        <i class="fas fa-search fa-3x text-muted mb-3"></i>
+        <p class="text-muted">No jobs found matching your search.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

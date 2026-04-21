@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ job.title }} - {{ job.company }}{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="row">
+        <!-- Main Job Info -->
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-body p-4">
+                    <h2 class="fw-bold">{{ job.title }}</h2>
+                    <p class="text-muted fs-5 mb-2">
+                        <i class="fas fa-building me-1"></i> {{ job.company }}
+                    </p>
+                    <p class="text-muted mb-3">
+                        <i class="fas fa-map-marker-alt me-1"></i> {{ job.location }}
+                        &nbsp;&nbsp;
+                        <span class="badge bg-success">{{ job.get_job_type_display }}</span>
+                    </p>
+                    {% if job.salary %}
+                        <p class="text-success fw-bold fs-5">
+                            <i class="fas fa-rupee-sign me-1"></i> {{ job.salary }}
+                        </p>
+                    {% endif %}
+                    <hr>
+                    <h5 class="fw-bold">Job Description</h5>
+                    <p style="white-space: pre-line;">{{ job.description }}</p>
+
+                    <h5 class="fw-bold mt-4">Requirements</h5>
+                    <p style="white-space: pre-line;">{{ job.requirements }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Apply Sidebar -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">Job Summary</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="fas fa-calendar me-2 text-primary"></i> Posted: {{ job.posted_on|date:"d M Y" }}</li>
+                        <li class="mb-2"><i class="fas fa-briefcase me-2 text-primary"></i> Type: {{ job.get_job_type_display }}</li>
+                        <li class="mb-2"><i class="fas fa-location-dot me-2 text-primary"></i> Location: {{ job.location }}</li>
+                        {% if job.salary %}
+                        <li class="mb-2"><i class="fas fa-money-bill me-2 text-primary"></i> Salary: {{ job.salary }}</li>
+                        {% endif %}
+                    </ul>
+                    <hr>
+
+                    {% if user.is_authenticated %}
+                        {% if already_applied %}
+                            <div class="alert alert-success">
+                                <i class="fas fa-check-circle me-1"></i> You already applied for this job.
+                            </div>
+                        {% else %}
+                            {% with profile=user.profile %}
+                                {% if profile.role == 'seeker' %}
+                                    <a href="{% url 'apply_job' job.pk %}" class="btn btn-primary w-100">
+                                        <i class="fas fa-paper-plane me-1"></i> Apply Now
+                                    </a>
+                                {% else %}
+                                    <p class="text-muted small">Recruiters cannot apply for jobs.</p>
+                                {% endif %}
+                            {% endwith %}
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'login' %}?next={% url 'job_detail' job.pk %}" class="btn btn-primary w-100">
+                            Login to Apply
+                        </a>
+                    {% endif %}
+
+                    <!-- Delete option for the recruiter who posted this -->
+                    {% if user == job.recruiter %}
+                        <form method="POST" action="{% url 'delete_job' job.pk %}" class="mt-3">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger w-100"
+                                onclick="return confirm('Delete this job?')">
+                                <i class="fas fa-trash me-1"></i> Delete Job
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

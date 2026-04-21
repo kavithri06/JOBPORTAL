@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}My Applications{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <h2 class="fw-bold mb-4">My Applications</h2>
+
+    {% if applications %}
+    <div class="table-responsive">
+        <table class="table table-hover bg-white shadow-sm rounded">
+            <thead class="table-dark">
+                <tr>
+                    <th>Job Title</th>
+                    <th>Company</th>
+                    <th>Location</th>
+                    <th>Applied On</th>
+                    <th>Status</th>
+                    <th>Resume</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for app in applications %}
+                <tr>
+                    <td>
+                        <a href="{% url 'job_detail' app.job.pk %}" class="text-dark fw-bold text-decoration-none">
+                            {{ app.job.title }}
+                        </a>
+                    </td>
+                    <td>{{ app.job.company }}</td>
+                    <td>{{ app.job.location }}</td>
+                    <td>{{ app.applied_on|date:"d M Y" }}</td>
+                    <td>
+                        {% if app.status == 'pending' %}
+                            <span class="badge bg-warning text-dark">Pending</span>
+                        {% elif app.status == 'reviewed' %}
+                            <span class="badge bg-info">Reviewed</span>
+                        {% elif app.status == 'accepted' %}
+                            <span class="badge bg-success">Accepted</span>
+                        {% elif app.status == 'rejected' %}
+                            <span class="badge bg-danger">Rejected</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ app.resume.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-file me-1"></i> View
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-folder-open fa-3x text-muted mb-3"></i>
+            <p class="text-muted">You haven't applied to any jobs yet.</p>
+            <a href="{% url 'job_list' %}" class="btn btn-primary">Browse Jobs</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
